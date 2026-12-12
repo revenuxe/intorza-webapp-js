@@ -23,6 +23,7 @@ import { AdminUserDirectory } from '@/components/admin/AdminUserDirectory';
 import { CoinWalletAdminPanel } from '@/components/admin/CoinWalletAdminPanel';
 import { AdminQuotes } from '@/components/admin/AdminQuotes';
 import { AdminTabsScroller } from '@/components/admin/AdminTabsScroller';
+import { loadTotalQuotationValue } from '@/lib/quotationValue';
 
 interface User {
   id: string;
@@ -82,6 +83,7 @@ interface TeamMember {
 interface Stats {
   totalUsers: number;
   totalQuotations: number;
+  totalQuotationValue: number;
   totalInvoices: number;
   totalRevenue: number;
   pendingRevenue: number;
@@ -119,6 +121,7 @@ const AdminDashboard = () => {
   const [stats, setStats] = useState<Stats>({ 
     totalUsers: 0, 
     totalQuotations: 0, 
+    totalQuotationValue: 0,
     totalInvoices: 0, 
     totalRevenue: 0,
     pendingRevenue: 0,
@@ -414,6 +417,7 @@ const AdminDashboard = () => {
         { count: quotationsTodayCount },
         { count: invoicesTodayCount },
         { data: activityData },
+        totalQuotationValue,
       ] = await Promise.all([
         supabase.from('quotations').select('*', { count: 'exact', head: true }),
         supabase.from('invoices').select('*', { count: 'exact', head: true }),
@@ -425,8 +429,9 @@ const AdminDashboard = () => {
         supabase.from('quotations').select('*', { count: 'exact', head: true }).gte('created_at', today.toISOString()),
         supabase.from('invoices').select('*', { count: 'exact', head: true }).gte('created_at', today.toISOString()),
         supabase.from('user_activity').select('user_id, activity_date'),
+        loadTotalQuotationValue(),
       ]).then(results => {
-        if (results.some(result => result.error)) throw new Error('Overview queries failed');
+        if (results.some(result => typeof result === 'object' && result.error)) throw new Error('Overview queries failed');
         return results;
       });
 
@@ -466,6 +471,7 @@ const AdminDashboard = () => {
       setStats({
         totalUsers: profilesData?.length || 0,
         totalQuotations: quotationsCount || 0,
+        totalQuotationValue,
         totalInvoices: invoicesCount || 0,
         totalRevenue,
         pendingRevenue,
@@ -692,6 +698,26 @@ const AdminDashboard = () => {
               </CardContent>
             </Card>
           </div>
+        </section>
+
+        <section aria-labelledby="quotation-value-heading">
+          <h2 id="quotation-value-heading" className="text-base sm:text-lg font-semibold mb-3">Quotation value</h2>
+          <Card>
+            <CardContent className="p-3 sm:p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs text-muted-foreground mb-0.5">Total quotation value</p>
+                  <p className="text-xl sm:text-2xl font-bold text-blue-600 tabular-nums break-words">
+                    {failedSections.includes('Overview') ? 'Unavailable' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(stats.totalQuotationValue)}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">Combined saved totals across all quotations, including drafts and alternative options.</p>
+                </div>
+                <div className="p-2 rounded-full bg-blue-100 shrink-0">
+                  <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </section>
 
         {/* Revenue Section */}
