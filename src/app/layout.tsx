@@ -27,6 +27,38 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
+        <Script id="google-ads-init" strategy="beforeInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
+window.gtag('js', new Date());
+window.gtag('config', 'AW-18430311742');
+window.gtag_report_conversion = function(url) {
+  var completed = false;
+  var callback = function() {
+    if (completed) return;
+    completed = true;
+    if (typeof url !== 'undefined') window.location.href = url;
+  };
+  // Keep the call link usable even when the Google script is blocked.
+  window.setTimeout(callback, 1000);
+  window.gtag('event', 'conversion', {
+    'send_to': 'AW-18430311742/jqgQCJTl-8odEL76oNRE',
+    'value': 1.0,
+    'currency': 'INR',
+    'event_callback': callback,
+    'event_timeout': 1000
+  });
+  return false;
+};
+document.addEventListener('click', function(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  var link = event.target instanceof Element ? event.target.closest('a[href^="tel:"]') : null;
+  if (!link) return;
+  event.preventDefault();
+  window.gtag_report_conversion(link.href);
+});`}
+        </Script>
+        <Script src="https://www.googletagmanager.com/gtag/js?id=AW-18430311742" strategy="afterInteractive" />
         <Script id="google-tag-manager" strategy="beforeInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],

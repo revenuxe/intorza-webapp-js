@@ -18,6 +18,7 @@ import { OnboardingDialog } from "@/components/OnboardingDialog";
 import { GlobalLoader } from "@/components/GlobalLoader";
 import { AuthCaptcha, requireAuthCaptcha, type AuthCaptchaHandle } from '@/components/AuthCaptcha';
 import { trackMetaEvent } from '@/lib/meta-pixel';
+import { trackGoogleAdsLeadConversion } from '@/lib/google-ads';
 
 // Validation schemas
 const loginSchema = z.object({
@@ -399,7 +400,10 @@ const Auth = () => {
 
       if (!data.user) throw new Error("Account creation did not return a user.");
       // Supabase can return a user with no identities for an already registered email.
-      if (data.user.identities?.length !== 0) trackMetaEvent("CompleteRegistration");
+      if (data.user.identities?.length !== 0) {
+        trackMetaEvent("CompleteRegistration");
+        trackGoogleAdsLeadConversion();
+      }
 
       toast.success("Account created! Please check your email to verify your account.");
       
